@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>AllamTechno — تسجيل الدخول</title>
+  <meta name="color-scheme" content="light dark"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body data-scope="gate">
+
+  <div id="welcome-splash" class="splash-rect" style="display:none">
+    <div class="splash-card">
+      <img class="splash-logo" src="assets/logo_140.png" alt="AllamTechno"/>
+      <div class="splash-title">AllamTechno</div>
+      <div class="welcome-msg">أهلاً بك! تم تسجيل الدخول بنجاح، جاري فتح النظام…</div>
+    </div>
+  </div>
+
+  <div class="login-overlay">
+    <section class="login-card">
+      <div class="login-head">
+        <img class="login-logo" src="assets/logo_140.png" alt="AllamTechno"/>
+<div class="byline">برمجة: المهندس احمد علام</div>
+        <div class="login-name">AllamTechno</div>
+        <div class="login-sub">نظام إدارة شركة توصيل احترافي<br><span class="byline under-tag">برمجة: المهندس احمد علام</span></div>
+      </div>
+      <form id="login-form" autocomplete="off">
+        <label class="field"><span>اسم المستخدم</span><input id="username" placeholder="اسم المستخدم" required/></label>
+        <label class="field"><span>كلمة المرور</span><input id="password" type="password" placeholder="••••••" required/></label>
+        <button class="btn pri" type="submit">دخول</button>
+        <div id="login-alert" class="err"></div>
+        <div class="rights">©  — AllamTechno 2025</div>
+      </form>
+    </section>
+  </div>
+<script>
+const toHex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+async function sha256Hex(str){return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)))}
+const USERS=[
+  {u:"Ahmedallam",h:"54f4c3bbc5232647957516a2f2aa3ba74b9840b369d98e5692882eeda97b66f7",r:"مبرمج"},
+  {u:"Admin",h:"c85f67ba80260c5fabbea24426b834a994d5e0d8c5e39ecc5ce1bf705e8ba79b",r:"أدمن"}
+];
+function saveSession(o){sessionStorage.setItem("AT_SESSION", JSON.stringify({...o,t:Date.now()}))}
+document.getElementById("login-form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const u=document.getElementById("username").value.trim();
+  const p=document.getElementById("password").value;
+  const h=await sha256Hex(p);
+  const f=USERS.find(x=>x.u===u&&x.h===h);
+  const al=document.getElementById("login-alert");
+  if(f){ saveSession(f); const sp=document.getElementById("welcome-splash"); if(sp){ sp.style.display="grid"; setTimeout(()=>{ location.href="./app/"; },3000); } else { location.href="./app/"; } }
+  else{ al.style.display="block"; al.textContent="بيانات الدخول غير صحيحة."; }
+});
+</script>
+</body>
+</html>
